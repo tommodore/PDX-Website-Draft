@@ -16,7 +16,9 @@ Technologieentscheidungen prägen Kosten und Risiko für Jahre. Wir sind werkzeu
 
 - **Plattformen:** Android, AOSP, Android Automotive OS, Linux, iOS, Web.
 - **Sprachen:** Kotlin, Java, Jetpack Compose, C++, C, C#, Qt/QML, Python, TypeScript, JavaScript, Rust, Swift, Flutter.
-- **Echtzeit-3D und Inhalte:** OpenGL, Vulkan, Lua-Scripting, Blender, PIXYZ, Autodesk-Suite, Houdini, InstaLOD.
+- **Echtzeit-3D und Inhalte:** OpenGL, Vulkan, WebGPU/WGSL, Rive (AnimaScript Wasm), Lua-Scripting, Blender, PIXYZ, Autodesk-Suite, Houdini, InstaLOD.
+
+Unsere Rive-3D-Umsetzung live im Browser: [3D Car in Rive: Aviera Echtzeit-Showcase](/de/projekte/referenzen/aviera-3d-car-in-rive/).
 - **KI und ML:** PyTorch, TensorFlow, JAX, Keras, OpenCV, MLflow, Optuna, NVIDIA CUDA, TensorFlow Lite.
 - **DevOps:** Git, Gerrit, JIRA, Confluence, Docker, Kubernetes, CI/CD-Pipelines.
 

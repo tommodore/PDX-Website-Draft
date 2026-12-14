@@ -28,4 +28,5 @@ export const clients: Client[] = [
   { slug: 'qt-group', name: 'Qt Group', group: 'tech', show: true, url: 'https://www.qt.io' },
   { slug: 'rightware', name: 'Rightware', group: 'tech', show: true, url: 'https://www.rightware.com' },
   { slug: 'basemark', name: 'Basemark', group: 'tech', show: true, url: 'https://www.basemark.com' },
+  { slug: 'rive', name: 'Rive', group: 'tech', show: true, url: 'https://rive.app' },
 ];

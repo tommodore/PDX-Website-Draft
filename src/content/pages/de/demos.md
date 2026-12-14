@@ -1,13 +1,25 @@
 ---
 title: "Demos"
-description: "Interaktive Demonstratoren von PARADOX CAT, darunter AR- und Echtzeit-3D-Beispiele, die unsere Arbeit in Aktion zeigen."
+description: "Interaktive Demonstratoren von PARADOX CAT, darunter echte Echtzeit-3D-Fahrzeugshowcases in Technologien wie Rive."
 lead: "Sehen Sie unsere Arbeit laufen, nicht nur beschrieben."
-illustration: "official-cad-car"
-draft: true
+illustration: "official-aviera-rive-studio"
+draft: false
 cta:
   label: "Demo anfragen"
   href: "/de/kontakt/"
-updated: "2026-10-26"
+demo:
+  src: "/demos/aviera-rive-showcase.riv"
+  poster: "official-aviera-rive-studio"
+  title: "Aviera 3D Car in Rive interaktiver Showcase"
+  alt: "Aviera Konzept-Sportwagen in Echtzeit gerendert in einem dunklen Designstudio mit planarer Bodenreflexion"
+updated: "2026-12-14"
 ---
 
-Unsere Demos zeigen Echtzeit-3D, AR und HMI in Aktion.
+Unsere Demos zeigen Echtzeit-3D, AR und HMI in Aktion. Mit unserem Referenzfahrzeug **Aviera** demonstrieren wir dasselbe Fahrzeug-Asset in unterschiedlichen Echtzeit-3D-Technologien.
+
+## Aviera: 3D Car in Rive
+
+Ein vollständiges Class-A-3D-Fahrzeug mit eigenen WGSL-PBR-Klarlack-Shadern, planaren Bodenreflexionen, beweglichen Flügeltüren, aktiver Aerodynamik und drei Live-Szenen (Designstudio, 3D-Night-City und Alpine Sunset) — verpackt in einer einzigen **7,1 MB** großen Rive-Datei inklusive nativem Vektor-HUD.
+
+- [Zur vollständigen Referenz: 3D Car in Rive](/de/projekte/referenzen/aviera-3d-car-in-rive/)
+

@@ -1,0 +1,341 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../lib/routes';
+
+interface Props {
+  src: string;
+  poster: string;
+  title: string;
+  alt: string;
+  lang: Lang;
+  controlsHint?: string;
+}
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/illustrations/*.webp', { eager: true });
+const { src, poster, title, alt, lang, controlsHint } = Astro.props;
+const posterImg = (images[`../assets/illustrations/${poster}.webp`] ?? images['../assets/illustrations/horizon.webp']).default;
+
+const copy = lang === 'de'
+  ? {
+      launch: 'Live-3D-Showcase starten',
+      loading: '3D-Szene wird geladen…',
+      meta: '7,1 MB · Interaktives Echtzeit-3D (Rive + WebGPU/WebGL2)',
+      fullscreen: 'Vollbild',
+      exitFullscreen: 'Vollbild beenden',
+      close: 'Beenden',
+      error: 'Die interaktive 3D-Szene konnte in diesem Browser nicht gestartet werden (WebGL2/GPU-Canvas erforderlich).',
+      hint: controlsHint ?? 'Ziehen: Kamera · Scrollen: Zoom · Tasten 1–3: Szene · D: Türen · A: Aero · L: Licht · P: Lack',
+    }
+  : {
+      launch: 'Launch live 3D showcase',
+      loading: 'Loading 3D scene…',
+      meta: '7.1 MB · Interactive real-time 3D (Rive + WebGPU/WebGL2)',
+      fullscreen: 'Fullscreen',
+      exitFullscreen: 'Exit fullscreen',
+      close: 'Stop',
+      error: 'The interactive 3D scene could not start in this browser (WebGL2 / GPU canvas required).',
+      hint: controlsHint ?? 'Drag: orbit · Scroll: zoom · Keys 1–3: scene · D: doors · A: aero · L: lights · P: paint',
+    };
+---
+
+<figure
+  class="rive-stage"
+  data-rive-stage
+  data-src={src}
+  data-wasm="/demos/rive.wasm"
+  data-error-text={copy.error}
+  data-fs-enter={copy.fullscreen}
+  data-fs-exit={copy.exitFullscreen}
+>
+  <div class="rive-stage__viewport">
+    <div class="rive-stage__poster" data-rive-poster>
+      <Picture
+        src={posterImg}
+        alt={alt}
+        widths={[640, 1280, 1920]}
+        sizes="(min-width: 72rem) 1120px, 100vw"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="rive-stage__scrim">
+        <div class="rive-stage__cta">
+          <button type="button" class="btn btn--primary rive-stage__launch" data-rive-launch>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4 2.5v11l9-5.5-9-5.5z" />
+            </svg>
+            <span>{copy.launch}</span>
+          </button>
+          <p class="rive-stage__meta">{copy.meta}</p>
+        </div>
+      </div>
+    </div>
+
+    <canvas
+      class="rive-stage__canvas"
+      data-rive-canvas
+      tabindex="0"
+      aria-label={title}
+      hidden
+    ></canvas>
+
+    <div class="rive-stage__status" data-rive-status role="status" aria-live="polite" hidden>
+      <span>{copy.loading}</span>
+    </div>
+
+    <div class="rive-stage__toolbar" data-rive-toolbar hidden>
+      <button type="button" class="rive-stage__tool" data-rive-fullscreen>{copy.fullscreen}</button>
+      <button type="button" class="rive-stage__tool" data-rive-stop>{copy.close}</button>
+    </div>
+  </div>
+
+  <figcaption class="rive-stage__caption muted">
+    {copy.hint}
+  </figcaption>
+</figure>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-rive-stage]');
+
+  stages.forEach((stage) => {
+    const launchBtn = stage.querySelector<HTMLButtonElement>('[data-rive-launch]');
+    const posterEl = stage.querySelector<HTMLElement>('[data-rive-poster]');
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-rive-canvas]');
+    const statusEl = stage.querySelector<HTMLElement>('[data-rive-status]');
+    const toolbar = stage.querySelector<HTMLElement>('[data-rive-toolbar]');
+    const fsBtn = stage.querySelector<HTMLButtonElement>('[data-rive-fullscreen]');
+    const stopBtn = stage.querySelector<HTMLButtonElement>('[data-rive-stop]');
+    if (!launchBtn || !posterEl || !canvas || !statusEl || !toolbar || !fsBtn || !stopBtn) return;
+
+    let instance: { cleanup: () => void; resizeDrawingSurfaceToCanvas: () => void } | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let active = false;
+
+    const showError = (msg: string) => {
+      statusEl.hidden = false;
+      statusEl.classList.add('rive-stage__status--error');
+      statusEl.textContent = msg;
+      launchBtn.disabled = false;
+    };
+
+    const teardown = () => {
+      active = false;
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+      if (instance) {
+        try {
+          instance.cleanup();
+        } catch {
+          // ignore cleanup errors on torn-down context
+        }
+        instance = null;
+      }
+      if (document.fullscreenElement === stage) {
+        document.exitFullscreen().catch(() => {});
+      }
+      canvas.hidden = true;
+      toolbar.hidden = true;
+      statusEl.hidden = true;
+      statusEl.classList.remove('rive-stage__status--error');
+      posterEl.hidden = false;
+      launchBtn.disabled = false;
+    };
+
+    const start = async () => {
+      if (active) return;
+      active = true;
+      launchBtn.disabled = true;
+      statusEl.hidden = false;
+      statusEl.classList.remove('rive-stage__status--error');
+
+      try {
+        const { Rive, RuntimeLoader, Layout, Fit, Alignment } = await import('@rive-app/webgl2');
+        const wasmUrl = stage.dataset.wasm;
+        if (wasmUrl) RuntimeLoader.setWasmUrl(wasmUrl);
+
+        canvas.hidden = false;
+        const src = stage.dataset.src!;
+
+        const r = new Rive({
+          src,
+          canvas,
+          autoplay: true,
+          enableGPUCanvas: true,
+          layout: new Layout({
+            fit: Fit.Contain,
+            alignment: Alignment.Center,
+          }),
+          onLoad: () => {
+            if (!active) {
+              r.cleanup();
+              return;
+            }
+            r.resizeDrawingSurfaceToCanvas();
+            posterEl.hidden = true;
+            statusEl.hidden = true;
+            toolbar.hidden = false;
+            canvas.focus({ preventScroll: true });
+          },
+          onLoadError: () => {
+            teardown();
+            showError(stage.dataset.errorText || 'Failed to load interactive 3D showcase.');
+          },
+        });
+
+        instance = r;
+        resizeObserver = new ResizeObserver(() => {
+          if (instance) instance.resizeDrawingSurfaceToCanvas();
+        });
+        resizeObserver.observe(stage);
+      } catch {
+        teardown();
+        showError(stage.dataset.errorText || 'Failed to load interactive 3D showcase.');
+      }
+    };
+
+    launchBtn.addEventListener('click', start);
+    stopBtn.addEventListener('click', teardown);
+    fsBtn.addEventListener('click', () => {
+      if (document.fullscreenElement === stage) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        stage.requestFullscreen?.().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = document.fullscreenElement === stage;
+      fsBtn.textContent = isFs ? (stage.dataset.fsExit || 'Exit fullscreen') : (stage.dataset.fsEnter || 'Fullscreen');
+      if (instance) instance.resizeDrawingSurfaceToCanvas();
+    });
+  });
+</script>
+
+<style>
+  .rive-stage {
+    margin: 0;
+    display: grid;
+    gap: var(--sp-3);
+  }
+  .rive-stage__viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--c-surface-1);
+    border: 1px solid var(--c-line);
+    box-shadow: var(--shadow-2), var(--glow-primary);
+  }
+  .rive-stage:fullscreen {
+    background: var(--c-bg);
+    padding: var(--sp-4);
+    place-content: center;
+  }
+  .rive-stage:fullscreen .rive-stage__viewport {
+    width: min(100vw - 2rem, calc((100vh - 5rem) * 16 / 9));
+    max-height: calc(100vh - 5rem);
+  }
+  .rive-stage__poster {
+    position: absolute;
+    inset: 0;
+  }
+  .rive-stage__poster :global(picture),
+  .rive-stage__poster :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rive-stage__scrim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end start;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(180deg, rgb(1 13 22 / 0.08) 0%, rgb(1 13 22 / 0.35) 55%, rgb(1 13 22 / 0.84) 100%);
+  }
+  .rive-stage__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-4);
+  }
+  .rive-stage__launch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    cursor: pointer;
+    border: 0;
+  }
+  .rive-stage__meta {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--c-text);
+    background: rgb(1 24 38 / 0.72);
+    border: 1px solid var(--c-line);
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--r-pill);
+  }
+  .rive-stage__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--c-bg);
+    outline: none;
+  }
+  .rive-stage__canvas:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+  }
+  .rive-stage__status {
+    position: absolute;
+    left: var(--sp-4);
+    bottom: var(--sp-4);
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-pill);
+    background: rgb(1 24 38 / 0.88);
+    border: 1px solid var(--c-line);
+    color: var(--c-text);
+    font-size: var(--fs-xs);
+    z-index: 2;
+  }
+  .rive-stage__status--error {
+    border-color: var(--c-danger);
+    color: var(--c-danger);
+  }
+  .rive-stage__toolbar {
+    position: absolute;
+    top: var(--sp-3);
+    right: var(--sp-3);
+    display: flex;
+    gap: var(--sp-2);
+    z-index: 2;
+  }
+  .rive-stage__tool {
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--c-text);
+    background: rgb(1 24 38 / 0.78);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-pill);
+    padding: var(--sp-1) var(--sp-3);
+    transition: border-color var(--dur-fast) var(--ease-cine), background-color var(--dur-fast) var(--ease-cine);
+  }
+  .rive-stage__tool:hover {
+    border-color: var(--c-primary);
+    background: var(--c-surface-2);
+  }
+  .rive-stage__caption {
+    font-size: var(--fs-xs);
+    margin: 0;
+  }
+</style>

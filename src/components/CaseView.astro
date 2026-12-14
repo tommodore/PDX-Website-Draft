@@ -8,6 +8,8 @@ import Badge from './Badge.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import CtaBand from './CtaBand.astro';
 import Media from './Media.astro';
+import Gallery from './Gallery.astro';
+import RiveShowcase from './RiveShowcase.astro';
 import { navTitle } from '../lib/content';
 import { pathOf, ancestorsOf, type Lang } from '../lib/routes';
 import { detailPath } from '../lib/paths';
@@ -48,6 +50,19 @@ const steps = [
     </div>
   </Hero>
 
+  {d.demo && (
+    <Section tone="raised" heading={lang === 'de' ? 'Interaktiver Live-Demonstrator' : 'Interactive live demonstrator'}>
+      <RiveShowcase
+        src={d.demo.src}
+        poster={d.demo.poster}
+        title={d.demo.title ?? d.title}
+        alt={d.demo.alt}
+        lang={lang}
+        controlsHint={d.demo.controlsHint}
+      />
+    </Section>
+  )}
+
   <Section>
     <ol class="steps">
       {steps.map((s, i) => (
@@ -75,6 +90,7 @@ const steps = [
         )}
       </div>
     </div>
+    {d.gallery.length > 0 && <Gallery items={d.gallery} lang={lang} />}
   </Section>
 
   <CtaBand lang={lang} />

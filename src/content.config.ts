@@ -3,6 +3,14 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const link = z.object({ label: z.string(), href: z.string() });
+const demo = z.object({
+  src: z.string(),
+  poster: z.string(),
+  title: z.string().optional(),
+  alt: z.string(),
+  controlsHint: z.string().optional(),
+});
+const galleryItem = z.object({ image: z.string().optional(), video: z.string().optional(), alt: z.string() });
 
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
@@ -18,12 +26,13 @@ const pages = defineCollection({
     gate: z.boolean().default(false),
     featuresFirst: z.boolean().default(false),
     cta: z.object({ label: z.string(), href: z.string() }).optional(),
+    demo: demo.optional(),
     features: z.array(z.object({ title: z.string(), text: z.string(), image: z.string().optional(), video: z.string().optional(), alt: z.string().optional() })).default([]),
     facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
     links: z.array(link).default([]),
     pillars: z.array(z.object({ title: z.string(), text: z.string(), to: z.string(), illustration: z.string().default('horizon') })).default([]),
     arc: z.array(z.object({ title: z.string(), text: z.string() })).default([]),
-    gallery: z.array(z.object({ image: z.string().optional(), video: z.string().optional(), alt: z.string() })).default([]),
+    gallery: z.array(galleryItem).default([]),
     updated: z.coerce.date().optional(),
   }),
 });
@@ -40,6 +49,8 @@ const cases = defineCollection({
     illustration: z.string().default('horizon'),
     draft: z.boolean().default(true),
     template: z.boolean().default(false),
+    demo: demo.optional(),
+    gallery: z.array(galleryItem).default([]),
     challenge: z.string(),
     approach: z.string(),
     result: z.string(),

@@ -20,3 +20,5 @@ updated: "2026-10-26"
 ---
 
 A good configurator sells the product before it exists. It must look right and respond instantly. We build the 3D scene, the interaction and the data connection, matched to your brand and your product rules.
+
+See it live in the browser: [3D Car in Rive: Aviera real-time showcase](/work/case-studies/aviera-3d-car-in-rive/) (live paint variants, doors, active aero and lighting scenes in a single 7.1 MB file).

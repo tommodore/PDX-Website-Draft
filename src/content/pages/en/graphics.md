@@ -30,6 +30,7 @@ Real-time 3D must run at frame rate on constrained hardware and stay consistent 
 
 ## Selected work
 
+- [3D Car in Rive: Aviera real-time showcase (live interactive demo)](/work/case-studies/aviera-3d-car-in-rive/)
 - [Series graphics and 3D tooling for premium infotainment](/work/case-studies/series-graphics-3d-tooling/)
 - [ADAS visualization across HUD, cluster and center display](/work/case-studies/adas-visualization/)
 - [Remote 360° companion app: see your car's surroundings](/work/case-studies/remote-360-companion-app/)

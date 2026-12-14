@@ -15,6 +15,7 @@ import { greenhouseJobs } from '../lib/greenhouse';
 import Stat from './Stat.astro';
 import Gallery from './Gallery.astro';
 import FeatureRows from './FeatureRows.astro';
+import RiveShowcase from './RiveShowcase.astro';
 import { getPage, navTitle, publishedIn, slugOf } from '../lib/content';
 import { pathOf, childrenOf, ancestorsOf, absoluteUrl, type Lang } from '../lib/routes';
 import { detailPath } from '../lib/paths';
@@ -84,6 +85,19 @@ const jobLd = jobs
   )}
 
   <Section>
+    {d.demo && (
+      <div class="page-demo">
+        <RiveShowcase
+          src={d.demo.src}
+          poster={d.demo.poster}
+          title={d.demo.title ?? d.title}
+          alt={d.demo.alt}
+          lang={lang}
+          controlsHint={d.demo.controlsHint}
+        />
+      </div>
+    )}
+
     {rowsFirst && <FeatureRows items={mediaFeatures} lang={lang} />}
 
     <div class:list={['prose', 'stack', { 'after-rows': rowsFirst }]}><Content /></div>
@@ -212,6 +226,9 @@ const jobLd = jobs
     border-radius: var(--r-md);
     color: #ffe6a3;
     font-size: var(--fs-sm);
+  }
+  .page-demo {
+    margin-bottom: var(--sp-7);
   }
   .after-rows {
     margin-top: var(--sp-9);

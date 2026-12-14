@@ -30,6 +30,7 @@ Echtzeit-3D muss auf begrenzter Hardware mit voller Bildrate laufen und über ta
 
 ## Ausgewählte Projekte
 
+- [3D Car in Rive: Aviera Echtzeit-Showcase (interaktive Live-Demo)](/de/projekte/referenzen/aviera-3d-car-in-rive/)
 - [Seriengrafik und 3D-Tooling für Premium-Infotainment](/de/projekte/referenzen/series-graphics-3d-tooling/)
 - [ADAS-Visualisierung über HUD, Kombiinstrument und Zentraldisplay](/de/projekte/referenzen/adas-visualization/)
 - [Remote-360°-Companion-App: die Umgebung des Autos sehen](/de/projekte/referenzen/remote-360-companion-app/)
