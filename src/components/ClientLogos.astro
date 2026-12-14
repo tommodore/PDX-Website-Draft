@@ -69,11 +69,6 @@ const items = clients.filter((c) => c.show && c.group === group).map((c) => ({ .
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.8;
-    transition: opacity var(--dur-2, 0.2s) ease;
-  }
-  li:hover {
-    opacity: 1;
   }
   li a {
     display: flex;
@@ -88,6 +83,10 @@ const items = clients.filter((c) => c.show && c.group === group).map((c) => ({ .
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--c-text-muted);
+    transition: color var(--dur-2, 0.2s) ease;
+  }
+  li:hover span {
+    color: var(--c-text);
   }
   img {
     width: auto;
@@ -95,18 +94,23 @@ const items = clients.filter((c) => c.show && c.group === group).map((c) => ({ .
     max-width: 7.5rem;
     max-height: 3rem;
     object-fit: contain;
+    opacity: 0.8;
+    transition: opacity var(--dur-2, 0.2s) ease;
+  }
+  li:hover img {
+    opacity: 1;
   }
   .clients--tech li {
     width: 7rem;
     height: 3rem;
-    opacity: 0.6;
-  }
-  .clients--tech li:hover {
-    opacity: 1;
   }
   .clients--tech img {
     max-width: 5.5rem;
     max-height: 2rem;
+    opacity: 0.6;
+  }
+  .clients--tech li:hover img {
+    opacity: 1;
   }
   figcaption {
     margin-top: var(--sp-5);
