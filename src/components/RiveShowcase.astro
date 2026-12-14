@@ -44,6 +44,7 @@ const copy = lang === 'de'
   data-rive-stage
   data-src={src}
   data-wasm="/demos/rive.wasm"
+  data-loading-text={copy.loading}
   data-error-text={copy.error}
   data-fs-enter={copy.fullscreen}
   data-fs-exit={copy.exitFullscreen}
@@ -84,15 +85,14 @@ const copy = lang === 'de'
     <div class="rive-stage__status" data-rive-status role="status" aria-live="polite" hidden>
       <span>{copy.loading}</span>
     </div>
-
-    <div class="rive-stage__toolbar" data-rive-toolbar hidden>
-      <button type="button" class="rive-stage__tool" data-rive-fullscreen>{copy.fullscreen}</button>
-      <button type="button" class="rive-stage__tool" data-rive-stop>{copy.close}</button>
-    </div>
   </div>
 
-  <figcaption class="rive-stage__caption muted">
-    {copy.hint}
+  <figcaption class="rive-stage__footer">
+    <span class="rive-stage__caption muted">{copy.hint}</span>
+    <span class="rive-stage__toolbar" data-rive-toolbar hidden>
+      <button type="button" class="rive-stage__tool" data-rive-fullscreen>{copy.fullscreen}</button>
+      <button type="button" class="rive-stage__tool" data-rive-stop>{copy.close}</button>
+    </span>
   </figcaption>
 </figure>
 
@@ -151,11 +151,20 @@ const copy = lang === 'de'
       launchBtn.disabled = true;
       statusEl.hidden = false;
       statusEl.classList.remove('rive-stage__status--error');
+      statusEl.textContent = stage.dataset.loadingText || 'Loading 3D scene…';
 
       try {
+        const probe = document.createElement('canvas');
+        if (!probe.getContext('webgl2')) {
+          teardown();
+          showError(stage.dataset.errorText || 'Failed to load interactive 3D showcase.');
+          return;
+        }
+
         const { Rive, RuntimeLoader, Layout, Fit, Alignment } = await import('@rive-app/webgl2');
         const wasmUrl = stage.dataset.wasm;
         if (wasmUrl) RuntimeLoader.setWasmUrl(wasmUrl);
+        RuntimeLoader.setWasmFallbackUrl(null);
 
         canvas.hidden = false;
         const src = stage.dataset.src!;
@@ -175,6 +184,10 @@ const copy = lang === 'de'
               return;
             }
             r.resizeDrawingSurfaceToCanvas();
+            resizeObserver = new ResizeObserver(() => {
+              if (instance) instance.resizeDrawingSurfaceToCanvas();
+            });
+            resizeObserver.observe(stage);
             posterEl.hidden = true;
             statusEl.hidden = true;
             toolbar.hidden = false;
@@ -187,10 +200,6 @@ const copy = lang === 'de'
         });
 
         instance = r;
-        resizeObserver = new ResizeObserver(() => {
-          if (instance) instance.resizeDrawingSurfaceToCanvas();
-        });
-        resizeObserver.observe(stage);
       } catch {
         teardown();
         showError(stage.dataset.errorText || 'Failed to load interactive 3D showcase.');
@@ -215,6 +224,9 @@ const copy = lang === 'de'
 </script>
 
 <style>
+  .rive-stage [hidden] {
+    display: none !important;
+  }
   .rive-stage {
     margin: 0;
     display: grid;
@@ -242,6 +254,7 @@ const copy = lang === 'de'
   .rive-stage__poster {
     position: absolute;
     inset: 0;
+    z-index: 1;
   }
   .rive-stage__poster :global(picture),
   .rive-stage__poster :global(img) {
@@ -309,13 +322,17 @@ const copy = lang === 'de'
     border-color: var(--c-danger);
     color: var(--c-danger);
   }
+  .rive-stage__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-4);
+  }
   .rive-stage__toolbar {
-    position: absolute;
-    top: var(--sp-3);
-    right: var(--sp-3);
     display: flex;
     gap: var(--sp-2);
-    z-index: 2;
+    margin-inline-start: auto;
   }
   .rive-stage__tool {
     appearance: none;
