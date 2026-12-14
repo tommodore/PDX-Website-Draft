@@ -19,7 +19,7 @@ Unsere Demos zeigen Echtzeit-3D, AR und HMI in Aktion. Mit unserem Referenzfahrz
 
 ## Aviera: 3D Car in Rive
 
-Ein vollständiges Class-A-3D-Fahrzeug mit eigenen WGSL-PBR-Klarlack-Shadern, planaren Bodenreflexionen, beweglichen Flügeltüren, aktiver Aerodynamik und drei Live-Szenen (Designstudio, 3D-Night-City und Alpine Sunset) — verpackt in einer einzigen **7,1 MB** großen Rive-Datei inklusive nativem Vektor-HUD.
+Ein vollständiges Class-A-3D-Fahrzeug mit eigenen WGSL-PBR-Klarlack-Shadern, planaren Bodenreflexionen, beweglichen Flügeltüren, aktiver Aerodynamik und drei Live-Szenen (Designstudio, 3D-Night-City und Alpine Sunset) - verpackt in einer einzigen **9,7 MB** großen Rive-Datei inklusive nativem Vektor-HUD.
 
 - [Zur vollständigen Referenz: 3D Car in Rive](/de/projekte/referenzen/aviera-3d-car-in-rive/)
 
