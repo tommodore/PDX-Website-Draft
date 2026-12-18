@@ -20,10 +20,13 @@ const images = import.meta.glob<{ default: ImageMetadata }>('../assets/illustrat
 const { src, dataUrl, frameworkUrl, codeUrl, poster, title, alt, lang, meta, controlsHint } = Astro.props;
 const posterImg = (images[`../assets/illustrations/${poster}.webp`] ?? images['../assets/illustrations/horizon.webp']).default;
 
+const rev = '2';
+const bust = (url: string) => (url.includes('?') ? `${url}&v=${rev}` : `${url}?v=${rev}`);
 const base = src.replace(/\.loader\.js$/, '');
-const resolvedData = dataUrl ?? `${base}.data.unityweb`;
-const resolvedFramework = frameworkUrl ?? `${base}.framework.js.unityweb`;
-const resolvedCode = codeUrl ?? `${base}.wasm.unityweb`;
+const resolvedLoader = bust(src);
+const resolvedData = bust(dataUrl ?? `${base}.data.unityweb`);
+const resolvedFramework = bust(frameworkUrl ?? `${base}.framework.js.unityweb`);
+const resolvedCode = bust(codeUrl ?? `${base}.wasm.unityweb`);
 
 const copy = lang === 'de'
   ? {
@@ -51,7 +54,7 @@ const copy = lang === 'de'
 <figure
   class="unity-stage"
   data-unity-stage
-  data-loader={src}
+  data-loader={resolvedLoader}
   data-data={resolvedData}
   data-framework={resolvedFramework}
   data-code={resolvedCode}
@@ -222,7 +225,7 @@ const copy = lang === 'de'
         if (!active) return;
 
         canvas.hidden = false;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const unity = await createUnityInstance(
           canvas,
           {
