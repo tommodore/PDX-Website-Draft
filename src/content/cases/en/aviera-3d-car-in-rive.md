@@ -1,6 +1,6 @@
 ---
 title: "3D Car in Rive: Aviera real-time showcase"
-description: "Interactive 3D vehicle showcase of our Aviera reference car built from Blender into a single 9.7 MB Rive file with custom WGSL PBR shaders and three live environments."
+description: "Interactive 3D vehicle showcase of our Aviera reference car built from Blender into a single 10.0 MB Rive file with custom WGSL PBR shaders, four live environments and an animated 3D digital cockpit."
 client: "PARADOX CAT (Aviera Reference Vehicle)"
 anonymized: false
 industry: "Automotive"
@@ -16,22 +16,30 @@ demo:
 gallery:
   - image: "official-aviera-rive-studio"
     alt: "Aviera in Alpine Pearl inside the architectural Design Studio with planar floor reflections"
+  - image: "official-aviera-rive-cockpit"
+    alt: "Driver cockpit view inside the Aviera showing the live animated instrument cluster, steering-wheel display, dual-zone climate panel and 2.5D Munich navigation screen"
+  - image: "official-aviera-rive-cluster"
+    alt: "Close-up of the animated Aviera instrument cluster with digital speedometer, power and regeneration dial, live ADAS lane visualization and turn-by-turn banner"
+  - image: "official-aviera-rive-nav"
+    alt: "Close-up of the 2.5D animated Munich navigation screen with active route guidance, Isar river, city blocks, highway interchange, turn-by-turn card and compass"
+  - image: "official-aviera-rive-dakar"
+    alt: "Aviera cockpit in Dakar Rally mode with amber telemetry, live pitch and roll inclinometer, compass tape and desert contour route navigation"
   - image: "official-aviera-rive-doors"
     alt: "Aviera in Portimao Blue seen from above, with both doors open and the leather cockpit and digital instruments visible"
   - image: "official-aviera-rive-drive"
     alt: "Aviera cruising through a 3D Night City boulevard at 53 km/h with volumetric headlights and wet asphalt reflections"
   - image: "official-aviera-rive-sunset"
     alt: "Aviera in Aventurin Red on an Alpine sunset mountain pass with active rear aero deployed and OLED taillights"
-challenge: "Show how far a lightweight vector-and-runtime tool like Rive can go when pushed into photorealistic 3D automotive visualization: full Class-A vehicle geometry, articulated doors, wheels and active aero, three rich environments and a native vector HUD inside a single web-deliverable package."
-approach: "We exported our Aviera reference vehicle directly from Blender via CLI, preserving un-decimated Class-A custom normals, 48-ray per-vertex ambient occlusion and a baked raytraced floor contact-shadow map in a compact binary mesh. In Rive, AnimaScript (Wasm) drives custom WGSL PBR clearcoat shaders with real-time planar floor reflections, smoked-lens volumetric lighting, a scrolling 3D Night City boulevard, a multi-ridge Alpine Sunset pass and 2x supersampled 4x MSAA + FXAA edge filtering."
-result: "A self-contained 9.7 MB signed .riv showcase with HDR lighting, dynamic shadows and bloom. The studio scene averaged under 5 ms per frame in our native Rive benchmark. The same file runs in the browser via WebGL2/GPU Canvas. Aviera serves as our cross-engine reference vehicle: this case demonstrates the Rive implementation, alongside upcoming builds in additional real-time 3D technologies."
+challenge: "Show how far a lightweight vector-and-runtime tool like Rive can go when pushed into photorealistic 3D automotive visualization and live in-car HMI: full Class-A vehicle geometry, articulated doors, wheels and active aero, four rich environments, a live animated 3D cockpit (instrument cluster and 2.5D navigation) and a native vector HUD inside a single web-deliverable package."
+approach: "We exported our Aviera reference vehicle directly from Blender via CLI, preserving un-decimated Class-A custom normals, 48-ray per-vertex ambient occlusion and a baked raytraced floor contact-shadow map in a compact binary mesh. In Rive, AnimaScript (Wasm) drives custom WGSL PBR clearcoat shaders with real-time planar floor reflections, smoked-lens volumetric lighting, four interactive environments (Design Studio, Alpine Sunset, 3D Night City Drive and Dakar Rally) and a dedicated 2048x1024 GPU cockpit HMI atlas rendering the live instrument cluster, ADAS lane view, Dakar inclinometer, steering-wheel shift lights, climate displays and scrolling 2.5D navigation map directly onto the 3D cabin screens."
+result: "A self-contained 10.0 MB signed .riv showcase with HDR lighting, dynamic shadows, bloom and interactive interior cockpit camera views (full cockpit, cluster close-up and navigation close-up). Both exterior studio and live cockpit views sustain 60 FPS in native Rive benchmarks, and the same file runs directly in the browser via WebGL2/GPU Canvas. Aviera serves as our cross-engine reference vehicle: this case demonstrates the Rive implementation, alongside upcoming builds in additional real-time 3D technologies."
 stats:
-  - value: "9.7 MB"
+  - value: "10.0 MB"
     label: "Single signed .riv file"
-  - value: "4.4 ms"
-    label: "Mean native studio render time (2560x1440, 4x MSAA)"
-  - value: "3"
-    label: "Live 3D environments"
+  - value: "60 FPS"
+    label: "Live exterior & 3D cockpit HMI"
+  - value: "4"
+    label: "Live 3D environments + cockpit view"
   - value: "100%"
     label: "Class-A CAD normals preserved"
 stack:
@@ -40,8 +48,8 @@ stack:
   - "WGSL (WebGPU / WebGL2)"
   - "Blender CLI"
   - "Python"
-  - "PBR Clearcoat + FXAA"
-date: 2026-12-14
+  - "PBR Clearcoat + 2048x1024 HMI Atlas"
+date: 2026-12-18
 ---
 
 **Aviera across engines.** We use our Aviera reference vehicle to benchmark and demonstrate real-time 3D stacks side by side on the exact same automotive asset. This case focuses on **Rive** as a unified runtime combining custom 3D GPU rendering with a razor-sharp native vector HUD; additional Aviera implementations across other engines follow under [Demos](/work/demos/).

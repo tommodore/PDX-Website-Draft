@@ -12,14 +12,14 @@ demo:
   poster: "official-aviera-rive-studio"
   title: "Aviera 3D Car in Rive interaktiver Showcase"
   alt: "Aviera Konzept-Sportwagen in Echtzeit gerendert in einem dunklen Designstudio mit planarer Bodenreflexion"
-updated: "2026-12-14"
+updated: "2026-12-18"
 ---
 
 Unsere Demos zeigen Echtzeit-3D, AR und HMI in Aktion. Mit unserem Referenzfahrzeug **Aviera** demonstrieren wir dasselbe Fahrzeug-Asset in unterschiedlichen Echtzeit-3D-Technologien.
 
 ## Aviera: 3D Car in Rive
 
-Ein vollständiges Class-A-3D-Fahrzeug mit eigenen WGSL-PBR-Klarlack-Shadern, planaren Bodenreflexionen, beweglichen Flügeltüren, aktiver Aerodynamik und drei Live-Szenen (Designstudio, 3D-Night-City und Alpine Sunset) - verpackt in einer einzigen **9,7 MB** großen Rive-Datei inklusive nativem Vektor-HUD.
+Ein vollständiges Class-A-3D-Fahrzeug mit eigenen WGSL-PBR-Klarlack-Shadern, planaren Bodenreflexionen, beweglichen Flügeltüren, aktiver Aerodynamik, vier Live-Szenen (Designstudio, Alpine Sunset, 3D-Night-City und Dakar Rally) sowie einem animierten 3D-Digitalcockpit mit Kombiinstrument, ADAS-Ansicht und 2,5D-Navigation - verpackt in einer einzigen **10,0 MB** großen Rive-Datei inklusive nativem Vektor-HUD.
 
 - [Zur vollständigen Referenz: 3D Car in Rive](/de/projekte/referenzen/aviera-3d-car-in-rive/)
 
