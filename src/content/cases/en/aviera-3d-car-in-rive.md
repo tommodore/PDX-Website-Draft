@@ -1,6 +1,6 @@
 ---
 title: "3D Car in Rive: Aviera real-time showcase"
-description: "Interactive 3D vehicle showcase of our Aviera reference car built from Blender into a single 6.4 MB Rive file with custom WGSL PBR shaders, four live environments and an interactive animated 3D digital cockpit."
+description: "Interactive 3D showcase of our Aviera reference car in a single 6.4 MB Rive file with custom WGSL PBR shaders, four live environments and an interactive 3D digital cockpit."
 client: "PARADOX CAT (Aviera Reference Vehicle)"
 anonymized: false
 industry: "Automotive"

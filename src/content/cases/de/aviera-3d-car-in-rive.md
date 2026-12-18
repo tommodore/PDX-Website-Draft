@@ -1,6 +1,6 @@
 ---
 title: "3D Car in Rive: Aviera Echtzeit-Showcase"
-description: "Interaktiver 3D-Fahrzeug-Showcase unseres Referenzfahrzeugs Aviera aus Blender in einer einzelnen 6,4-MB-Rive-Datei mit eigenen WGSL-PBR-Shadern, vier Live-Szenen und interaktivem 3D-Digitalcockpit."
+description: "Interaktiver 3D-Showcase unseres Referenzfahrzeugs Aviera in einer 6,4-MB-Rive-Datei mit eigenen WGSL-PBR-Shadern, vier Live-Szenen und interaktivem 3D-Digitalcockpit."
 client: "PARADOX CAT (Aviera Referenzfahrzeug)"
 anonymized: false
 industry: "Automobil"
