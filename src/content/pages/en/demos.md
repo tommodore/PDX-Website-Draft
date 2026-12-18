@@ -19,7 +19,7 @@ Our demos show real-time 3D, AR and HMI in action. We use our **Aviera** referen
 
 ## Aviera: 3D Car in Rive
 
-A complete Class-A 3D vehicle with custom WGSL PBR clearcoat shaders, planar floor reflections, articulated dihedral doors, active aero, four live environments (Design Studio, Alpine Sunset, 3D Night City Drive and Dakar Rally) and a live animated 3D digital cockpit with instrument cluster, ADAS view and 2.5D navigation, compiled into a single **10.0 MB** Rive file with a native vector HUD.
+A complete Class-A 3D vehicle with custom WGSL PBR clearcoat shaders, planar floor reflections, articulated dihedral doors, rotating steering wheel, active aero, four live environments (Design Studio, Alpine Sunset, 3D Night City Drive and Dakar Rally) and an interactive 3D digital cockpit with instrument cluster, ADAS view and 3D/2D/Overview navigation, compiled into a single **6.4 MB** Rive file with a native vector HUD.
 
 - [Read the full case study: 3D Car in Rive](/work/case-studies/aviera-3d-car-in-rive/)
 

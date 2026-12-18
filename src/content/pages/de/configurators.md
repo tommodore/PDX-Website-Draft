@@ -21,4 +21,4 @@ updated: "2026-10-26"
 
 Ein guter Konfigurator verkauft das Produkt, bevor es existiert. Er muss richtig aussehen und sofort reagieren. Wir bauen die 3D-Szene, die Interaktion und die Datenanbindung, abgestimmt auf Ihre Marke und Ihre Produktregeln.
 
-Live im Browser ansehen: [3D Car in Rive: Aviera Echtzeit-Showcase](/de/projekte/referenzen/aviera-3d-car-in-rive/) (Lackvarianten, Türen, aktive Aerodynamik, vier Szenen und ein animiertes 3D-Digitalcockpit in einer einzelnen 10,0-MB-Datei).
+Live im Browser ansehen: [3D Car in Rive: Aviera Echtzeit-Showcase](/de/projekte/referenzen/aviera-3d-car-in-rive/) (Lackvarianten, Türen, aktive Aerodynamik, vier Szenen und ein interaktives 3D-Digitalcockpit in einer einzelnen 6,4-MB-Datei).
