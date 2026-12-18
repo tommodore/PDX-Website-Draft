@@ -54,6 +54,6 @@ stack:
 date: 2026-12-18
 ---
 
-**Aviera across engines.** We use our Aviera reference vehicle to benchmark and demonstrate real-time 3D stacks side by side on the exact same automotive asset. This case focuses on **Rive** as a unified runtime combining custom 3D GPU rendering with a razor-sharp native vector HUD; additional Aviera implementations across other engines follow under [Demos](/work/demos/).
+**Aviera across engines.** We use our Aviera reference vehicle to benchmark and demonstrate real-time 3D stacks side by side on the exact same automotive asset. This case focuses on **Rive** as a unified runtime combining custom 3D GPU rendering with a razor-sharp native vector HUD; compare it directly with our [Unity 7 Beta (`unity-cli`) WebGL2 case study](/work/case-studies/aviera-3d-car-in-unity-7/) or browse all [Demos](/work/demos/).
 
 Explore related capabilities: [real-time 3D graphics](/solutions/services/real-time-3d-graphics/), [3D configurators](/solutions/services/real-time-3d-graphics/configurators/) and [technology & partners](/work/technology-and-partners/).

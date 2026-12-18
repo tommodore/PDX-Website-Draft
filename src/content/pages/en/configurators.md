@@ -21,4 +21,4 @@ updated: "2026-10-26"
 
 A good configurator sells the product before it exists. It must look right and respond instantly. We build the 3D scene, the interaction and the data connection, matched to your brand and your product rules.
 
-See it live in the browser: [3D Car in Rive: Aviera real-time showcase](/work/case-studies/aviera-3d-car-in-rive/) (live paint variants, doors, active aero, four environments and an interactive animated 3D digital cockpit in a single 6.4 MB file).
+See it live in the browser: [3D Car in Rive: Aviera real-time showcase](/work/case-studies/aviera-3d-car-in-rive/) (6.4 MB Rive file) and [3D Car in Unity 7 Beta: Aviera via unity-cli](/work/case-studies/aviera-3d-car-in-unity-7/) (33.8 MB static-host WebGL2 build on the exact same vehicle).

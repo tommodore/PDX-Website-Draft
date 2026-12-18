@@ -10,6 +10,7 @@ import CtaBand from './CtaBand.astro';
 import Media from './Media.astro';
 import Gallery from './Gallery.astro';
 import RiveShowcase from './RiveShowcase.astro';
+import UnityShowcase from './UnityShowcase.astro';
 import { navTitle } from '../lib/content';
 import { pathOf, ancestorsOf, type Lang } from '../lib/routes';
 import { detailPath } from '../lib/paths';
@@ -52,14 +53,29 @@ const steps = [
 
   {d.demo && (
     <Section tone="raised" heading={lang === 'de' ? 'Interaktiver Live-Demonstrator' : 'Interactive live demonstrator'}>
-      <RiveShowcase
-        src={d.demo.src}
-        poster={d.demo.poster}
-        title={d.demo.title ?? d.title}
-        alt={d.demo.alt}
-        lang={lang}
-        controlsHint={d.demo.controlsHint}
-      />
+      {d.demo.engine === 'unity' ? (
+        <UnityShowcase
+          src={d.demo.src}
+          dataUrl={d.demo.dataUrl}
+          frameworkUrl={d.demo.frameworkUrl}
+          codeUrl={d.demo.codeUrl}
+          meta={d.demo.meta}
+          poster={d.demo.poster}
+          title={d.demo.title ?? d.title}
+          alt={d.demo.alt}
+          lang={lang}
+          controlsHint={d.demo.controlsHint}
+        />
+      ) : (
+        <RiveShowcase
+          src={d.demo.src}
+          poster={d.demo.poster}
+          title={d.demo.title ?? d.title}
+          alt={d.demo.alt}
+          lang={lang}
+          controlsHint={d.demo.controlsHint}
+        />
+      )}
     </Section>
   )}
 

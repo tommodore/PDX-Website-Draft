@@ -54,6 +54,6 @@ stack:
 date: 2026-12-18
 ---
 
-**Aviera im Technologievergleich.** Unser Referenzfahrzeug Aviera nutzen wir, um Echtzeit-3D-Stacks auf exakt derselben Fahrzeugbasis vergleichbar zu machen. Dieser Case zeigt **Rive** als einheitliche Runtime aus eigenem 3D-GPU-Rendering und scharfem Vektor-HUD; weitere Aviera-Umsetzungen mit anderen Technologien folgen unter [Demos](/de/projekte/demos/).
+**Aviera im Technologievergleich.** Unser Referenzfahrzeug Aviera nutzen wir, um Echtzeit-3D-Stacks auf exakt derselben Fahrzeugbasis vergleichbar zu machen. Dieser Case zeigt **Rive** als einheitliche Runtime aus eigenem 3D-GPU-Rendering und scharfem Vektor-HUD; vergleichen Sie ihn direkt mit unserer [Unity-7-Beta-Referenz (`unity-cli`, WebGL2)](/de/projekte/referenzen/aviera-3d-car-in-unity-7/) oder entdecken Sie alle [Demos](/de/projekte/demos/).
 
 Passende Leistungen: [Echtzeit-3D-Grafik](/de/loesungen/leistungen/echtzeit-3d-grafik/), [3D-Konfiguratoren](/de/loesungen/leistungen/echtzeit-3d-grafik/konfiguratoren/) und [Technologie & Partner](/de/projekte/technologie-und-partner/).

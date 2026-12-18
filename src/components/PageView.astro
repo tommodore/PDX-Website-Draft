@@ -16,6 +16,7 @@ import Stat from './Stat.astro';
 import Gallery from './Gallery.astro';
 import FeatureRows from './FeatureRows.astro';
 import RiveShowcase from './RiveShowcase.astro';
+import UnityShowcase from './UnityShowcase.astro';
 import { getPage, navTitle, publishedIn, slugOf } from '../lib/content';
 import { pathOf, childrenOf, ancestorsOf, absoluteUrl, type Lang } from '../lib/routes';
 import { detailPath } from '../lib/paths';
@@ -87,14 +88,29 @@ const jobLd = jobs
   <Section>
     {d.demo && (
       <div class="page-demo">
-        <RiveShowcase
-          src={d.demo.src}
-          poster={d.demo.poster}
-          title={d.demo.title ?? d.title}
-          alt={d.demo.alt}
-          lang={lang}
-          controlsHint={d.demo.controlsHint}
-        />
+        {d.demo.engine === 'unity' ? (
+          <UnityShowcase
+            src={d.demo.src}
+            dataUrl={d.demo.dataUrl}
+            frameworkUrl={d.demo.frameworkUrl}
+            codeUrl={d.demo.codeUrl}
+            meta={d.demo.meta}
+            poster={d.demo.poster}
+            title={d.demo.title ?? d.title}
+            alt={d.demo.alt}
+            lang={lang}
+            controlsHint={d.demo.controlsHint}
+          />
+        ) : (
+          <RiveShowcase
+            src={d.demo.src}
+            poster={d.demo.poster}
+            title={d.demo.title ?? d.title}
+            alt={d.demo.alt}
+            lang={lang}
+            controlsHint={d.demo.controlsHint}
+          />
+        )}
       </div>
     )}
 

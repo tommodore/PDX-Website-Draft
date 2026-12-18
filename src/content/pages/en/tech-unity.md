@@ -32,6 +32,8 @@ Unity is a flexible real-time engine with short iteration cycles. We use it wher
 
 Assets come through our [CAD-to-real-time pipeline](/solutions/services/real-time-3d-graphics/cad-to-realtime-pipeline/) with [custom shaders](/solutions/services/real-time-3d-graphics/custom-shaders/), profiled on target hardware.
 
+See Unity 7 Beta and `unity-cli` live in the browser: [3D Car in Unity 7 Beta: Aviera via unity-cli](/work/case-studies/aviera-3d-car-in-unity-7/).
+
 For very constrained hardware we may recommend [Ramses3D](/solutions/products/ramses3d/), Qt or Kanzi instead. See all [engines and frameworks](/work/technology-and-partners/).
 
 *Unity is a trademark of Unity Technologies. We are an independent engineering company; this page describes our own experience with the tool.*

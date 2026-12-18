@@ -4,7 +4,12 @@ import { z } from 'astro/zod';
 
 const link = z.object({ label: z.string(), href: z.string() });
 const demo = z.object({
+  engine: z.enum(['rive', 'unity']).default('rive'),
   src: z.string(),
+  dataUrl: z.string().optional(),
+  frameworkUrl: z.string().optional(),
+  codeUrl: z.string().optional(),
+  meta: z.string().optional(),
   poster: z.string(),
   title: z.string().optional(),
   alt: z.string(),

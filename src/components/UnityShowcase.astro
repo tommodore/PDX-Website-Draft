@@ -1,0 +1,430 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '../lib/routes';
+
+interface Props {
+  src: string;
+  dataUrl?: string;
+  frameworkUrl?: string;
+  codeUrl?: string;
+  poster: string;
+  title: string;
+  alt: string;
+  lang: Lang;
+  meta?: string;
+  controlsHint?: string;
+}
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/illustrations/*.webp', { eager: true });
+const { src, dataUrl, frameworkUrl, codeUrl, poster, title, alt, lang, meta, controlsHint } = Astro.props;
+const posterImg = (images[`../assets/illustrations/${poster}.webp`] ?? images['../assets/illustrations/horizon.webp']).default;
+
+const base = src.replace(/\.loader\.js$/, '');
+const resolvedData = dataUrl ?? `${base}.data.unityweb`;
+const resolvedFramework = frameworkUrl ?? `${base}.framework.js.unityweb`;
+const resolvedCode = codeUrl ?? `${base}.wasm.unityweb`;
+
+const copy = lang === 'de'
+  ? {
+      launch: 'Live-Unity-7-WebGL starten',
+      loading: 'Unity 7 WebGL2 wird geladen…',
+      meta: meta ?? 'Interaktives Echtzeit-3D · Unity 7 Beta (URP 17.7 + WebGL2)',
+      fullscreen: 'Vollbild',
+      exitFullscreen: 'Vollbild beenden',
+      close: 'Beenden',
+      error: 'Die interaktive Unity-7-Szene konnte in diesem Browser nicht gestartet werden (WebGL2 erforderlich).',
+      hint: controlsHint ?? 'Ziehen: Kamera · Scrollen: Zoom · 1-4: Szene · I: Cockpit · J: Cluster · K: Nav · M: Karte · D: Türen · A: Aero · L: Licht · P: Lack',
+    }
+  : {
+      launch: 'Launch live Unity 7 WebGL',
+      loading: 'Loading Unity 7 WebGL2…',
+      meta: meta ?? 'Interactive real-time 3D · Unity 7 Beta (URP 17.7 + WebGL2)',
+      fullscreen: 'Fullscreen',
+      exitFullscreen: 'Exit fullscreen',
+      close: 'Stop',
+      error: 'The interactive Unity 7 scene could not start in this browser (WebGL2 required).',
+      hint: controlsHint ?? 'Drag: orbit · Scroll: zoom · 1-4: scene · I: cockpit · J: cluster · K: nav · M: map · D: doors · A: aero · L: lights · P: paint',
+    };
+---
+
+<figure
+  class="unity-stage"
+  data-unity-stage
+  data-loader={src}
+  data-data={resolvedData}
+  data-framework={resolvedFramework}
+  data-code={resolvedCode}
+  data-loading-text={copy.loading}
+  data-error-text={copy.error}
+  data-fs-enter={copy.fullscreen}
+  data-fs-exit={copy.exitFullscreen}
+>
+  <div class="unity-stage__viewport">
+    <div class="unity-stage__poster" data-unity-poster>
+      <Picture
+        src={posterImg}
+        alt={alt}
+        widths={[640, 1280, 1920]}
+        sizes="(min-width: 72rem) 1120px, 100vw"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="unity-stage__scrim">
+        <div class="unity-stage__cta">
+          <button type="button" class="btn btn--primary unity-stage__launch" data-unity-launch>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4 2.5v11l9-5.5-9-5.5z" />
+            </svg>
+            <span>{copy.launch}</span>
+          </button>
+          <p class="unity-stage__meta">{copy.meta}</p>
+        </div>
+      </div>
+    </div>
+
+    <canvas
+      class="unity-stage__canvas"
+      data-unity-canvas
+      tabindex="0"
+      aria-label={title}
+      hidden
+    ></canvas>
+
+    <div class="unity-stage__status" data-unity-status role="status" aria-live="polite" hidden>
+      <span data-unity-status-text>{copy.loading}</span>
+      <span class="unity-stage__bar" data-unity-bar>
+        <span class="unity-stage__fill" data-unity-fill></span>
+      </span>
+    </div>
+  </div>
+
+  <figcaption class="unity-stage__footer">
+    <span class="unity-stage__caption muted">{copy.hint}</span>
+    <span class="unity-stage__toolbar" data-unity-toolbar hidden>
+      <button type="button" class="unity-stage__tool" data-unity-fullscreen>{copy.fullscreen}</button>
+      <button type="button" class="unity-stage__tool" data-unity-stop>{copy.close}</button>
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  type UnityInstance = {
+    Quit: () => Promise<void>;
+    SetFullscreen?: (fullscreen: number) => void;
+  };
+  type CreateUnityInstance = (
+    canvas: HTMLCanvasElement,
+    config: Record<string, unknown>,
+    onProgress?: (progress: number) => void
+  ) => Promise<UnityInstance>;
+
+  const loaderPromises = new Map<string, Promise<CreateUnityInstance>>();
+
+  const loadUnityLoader = (loaderUrl: string): Promise<CreateUnityInstance> => {
+    const existing = loaderPromises.get(loaderUrl);
+    if (existing) return existing;
+    const p = new Promise<CreateUnityInstance>((resolve, reject) => {
+      const fn = (window as unknown as { createUnityInstance?: CreateUnityInstance }).createUnityInstance;
+      if (typeof fn === 'function') {
+        resolve(fn);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = loaderUrl;
+      script.async = true;
+      script.onload = () => {
+        const loaded = (window as unknown as { createUnityInstance?: CreateUnityInstance }).createUnityInstance;
+        if (typeof loaded === 'function') resolve(loaded);
+        else reject(new Error('Unity loader did not expose createUnityInstance'));
+      };
+      script.onerror = () => reject(new Error(`Failed to fetch Unity loader: ${loaderUrl}`));
+      document.head.appendChild(script);
+    });
+    loaderPromises.set(loaderUrl, p);
+    return p;
+  };
+
+  const stages = document.querySelectorAll<HTMLElement>('[data-unity-stage]');
+
+  stages.forEach((stage, idx) => {
+    const launchBtn = stage.querySelector<HTMLButtonElement>('[data-unity-launch]');
+    const posterEl = stage.querySelector<HTMLElement>('[data-unity-poster]');
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-unity-canvas]');
+    const statusEl = stage.querySelector<HTMLElement>('[data-unity-status]');
+    const statusText = stage.querySelector<HTMLElement>('[data-unity-status-text]');
+    const barEl = stage.querySelector<HTMLElement>('[data-unity-bar]');
+    const fillEl = stage.querySelector<HTMLElement>('[data-unity-fill]');
+    const toolbar = stage.querySelector<HTMLElement>('[data-unity-toolbar]');
+    const fsBtn = stage.querySelector<HTMLButtonElement>('[data-unity-fullscreen]');
+    const stopBtn = stage.querySelector<HTMLButtonElement>('[data-unity-stop]');
+    if (!launchBtn || !posterEl || !canvas || !statusEl || !statusText || !barEl || !fillEl || !toolbar || !fsBtn || !stopBtn) return;
+
+    if (!canvas.id) canvas.id = `unity-canvas-${idx}`;
+
+    let instance: UnityInstance | null = null;
+    let active = false;
+
+    const showError = (msg: string) => {
+      statusEl.hidden = false;
+      barEl.hidden = true;
+      statusEl.classList.add('unity-stage__status--error');
+      statusText.textContent = msg;
+      launchBtn.disabled = false;
+    };
+
+    const teardown = async () => {
+      active = false;
+      const current = instance;
+      instance = null;
+      if (current) {
+        try {
+          await current.Quit();
+        } catch {
+          // ignore teardown errors on closed WebGL context
+        }
+      }
+      if (document.fullscreenElement === stage) {
+        document.exitFullscreen().catch(() => {});
+      }
+      canvas.hidden = true;
+      toolbar.hidden = true;
+      statusEl.hidden = true;
+      barEl.hidden = false;
+      fillEl.style.width = '0%';
+      statusEl.classList.remove('unity-stage__status--error');
+      posterEl.hidden = false;
+      launchBtn.disabled = false;
+    };
+
+    const start = async () => {
+      if (active) return;
+      active = true;
+      launchBtn.disabled = true;
+      statusEl.hidden = false;
+      barEl.hidden = false;
+      fillEl.style.width = '4%';
+      statusEl.classList.remove('unity-stage__status--error');
+      const loadingLabel = stage.dataset.loadingText || 'Loading Unity 7 WebGL2…';
+      statusText.textContent = loadingLabel;
+
+      try {
+        const probe = document.createElement('canvas');
+        if (!probe.getContext('webgl2')) {
+          await teardown();
+          showError(stage.dataset.errorText || 'WebGL2 is required.');
+          return;
+        }
+
+        const createUnityInstance = await loadUnityLoader(stage.dataset.loader!);
+        if (!active) return;
+
+        canvas.hidden = false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const unity = await createUnityInstance(
+          canvas,
+          {
+            dataUrl: stage.dataset.data!,
+            frameworkUrl: stage.dataset.framework!,
+            codeUrl: stage.dataset.code!,
+            companyName: 'PARADOX CAT GmbH',
+            productName: 'Aviera Unity 7 Showcase',
+            productVersion: '7000.0.0b2',
+            devicePixelRatio: dpr,
+            matchWebGLToCanvasSize: true,
+          },
+          (progress: number) => {
+            const pct = Math.max(4, Math.min(100, Math.round(progress * 100)));
+            fillEl.style.width = `${pct}%`;
+            statusText.textContent = `${loadingLabel} ${pct}%`;
+          }
+        );
+
+        if (!active) {
+          await unity.Quit().catch(() => {});
+          return;
+        }
+
+        instance = unity;
+        posterEl.hidden = true;
+        statusEl.hidden = true;
+        toolbar.hidden = false;
+        canvas.focus({ preventScroll: true });
+      } catch {
+        await teardown();
+        showError(stage.dataset.errorText || 'Failed to start Unity 7 WebGL showcase.');
+      }
+    };
+
+    launchBtn.addEventListener('click', start);
+    stopBtn.addEventListener('click', () => {
+      teardown();
+    });
+    fsBtn.addEventListener('click', () => {
+      if (document.fullscreenElement === stage) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        stage.requestFullscreen?.().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = document.fullscreenElement === stage;
+      fsBtn.textContent = isFs ? (stage.dataset.fsExit || 'Exit fullscreen') : (stage.dataset.fsEnter || 'Fullscreen');
+    });
+  });
+</script>
+
+<style>
+  .unity-stage [hidden] {
+    display: none !important;
+  }
+  .unity-stage {
+    margin: 0;
+    display: grid;
+    gap: var(--sp-3);
+  }
+  .unity-stage__viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--c-surface-1);
+    border: 1px solid var(--c-line);
+    box-shadow: var(--shadow-2), var(--glow-primary);
+  }
+  .unity-stage:fullscreen {
+    background: var(--c-bg);
+    padding: var(--sp-4);
+    place-content: center;
+  }
+  .unity-stage:fullscreen .unity-stage__viewport {
+    width: min(100vw - 2rem, calc((100vh - 5rem) * 16 / 9));
+    max-height: calc(100vh - 5rem);
+  }
+  .unity-stage__poster {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .unity-stage__poster :global(picture),
+  .unity-stage__poster :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .unity-stage__scrim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end start;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: linear-gradient(180deg, rgb(1 13 22 / 0.08) 0%, rgb(1 13 22 / 0.35) 55%, rgb(1 13 22 / 0.84) 100%);
+  }
+  .unity-stage__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-4);
+  }
+  .unity-stage__launch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    cursor: pointer;
+    border: 0;
+  }
+  .unity-stage__meta {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--c-text);
+    background: rgb(1 24 38 / 0.72);
+    border: 1px solid var(--c-line);
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--r-pill);
+  }
+  .unity-stage__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: var(--c-bg);
+    outline: none;
+  }
+  .unity-stage__canvas:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+  }
+  .unity-stage__status {
+    position: absolute;
+    left: var(--sp-4);
+    right: var(--sp-4);
+    bottom: var(--sp-4);
+    max-width: 24rem;
+    display: grid;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    background: rgb(1 24 38 / 0.92);
+    border: 1px solid var(--c-line);
+    color: var(--c-text);
+    font-size: var(--fs-xs);
+    z-index: 2;
+  }
+  .unity-stage__status--error {
+    border-color: var(--c-danger);
+    color: var(--c-danger);
+  }
+  .unity-stage__bar {
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / 0.14);
+    overflow: hidden;
+  }
+  .unity-stage__fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--c-primary);
+    transition: width 120ms linear;
+  }
+  .unity-stage__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-4);
+  }
+  .unity-stage__toolbar {
+    display: flex;
+    gap: var(--sp-2);
+    margin-inline-start: auto;
+  }
+  .unity-stage__tool {
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--c-text);
+    background: rgb(1 24 38 / 0.78);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-pill);
+    padding: var(--sp-1) var(--sp-3);
+    transition: border-color var(--dur-fast) var(--ease-cine), background-color var(--dur-fast) var(--ease-cine);
+  }
+  .unity-stage__tool:hover {
+    border-color: var(--c-primary);
+    background: var(--c-surface-2);
+  }
+  .unity-stage__caption {
+    font-size: var(--fs-xs);
+    margin: 0;
+  }
+</style>
